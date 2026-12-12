@@ -1,0 +1,1 @@
+pc_elapsed_s,origen,t_us,roll_abs,pitch_abs,roll_rel,pitch_rel,p_raw,q_raw,p_fil,q_fil,bias_p,bias_q,norma_g,R_factor,tauR,tauP,ch3,base,baseAplicada,m1,m2,m3,m4,factorRP,modo,motivo,ultimoFallo,ctrlOK,i2c,invalidas,edadCtrl_us,yaw_rel,r_raw,r_fil,tauY,saturado,armado,yaw_habilitado,factorRPY,ch5,rcOK,salud,req1,req2,req3,req4,delta1,delta2,delta3,delta4,gananciaRP

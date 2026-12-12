@@ -1,0 +1,64 @@
+F450 — BACKSTEPPING MATRICIAL NO LINEAL V5 + MONITOR WIFI
+========================================================
+Proyecto completo PlatformIO para ESP32-S3. SOLO BANCO SIN HELICES.
+No es un firmware de vuelo: yaw fisico deshabilitado, sin referencias de
+inclinacion RC, actuadores no identificados y sin validacion fisica.
+
+1. ABRIR Y CARGAR
+- Extraer ZIP completo; abrir esta carpeta en VS Code + PlatformIO.
+- Usar platformio.ini incluido y cargar al ESP32-S3 como antes.
+- Motor M1 FD GPIO10, M2 FI GPIO13, M3 TI GPIO12, M4 TD GPIO11.
+- MPU6050 SDA8/SCL9; receptor CH1..6 GPIO4,5,6,7,15,16.
+- Retirar las cuatro helices. CH5 OFF y CH3 minimo al encender.
+- Backstepping RP seleccionado por defecto. Sigue desarmado hasta
+  observar CH5 OFF con gas bajo y luego CH5 ON con gas bajo, RC e IMU OK.
+- En monitor serial 115200: X/0 parada, B backstepping, M/5 manual todos,
+  1..4 motor individual. Seleccionar modo con CH5 OFF y gas bajo.
+- El receptor debe estar configurado para desarmar ante perdida de RF;
+  la antiguedad de pulsos no detecta receptores que mantienen el ultimo valor.
+
+2. MONITOR WIFI (NO REQUIERE COM9 NI INTERNET)
+- Conectar PC a red F450-BANCO, clave F450banco2026 (cambiar en src/telemetria_wifi.h si se desea).
+- ESP32 IP 192.168.4.1; difusion UDP 192.168.4.255 puerto 4210.
+- CMD en carpeta del ZIP extraido: python -m pip install -r requirements.txt
+- CMD: python monitor_wifi.py
+- Alternativa: Instalar_dependencias.cmd y Abrir_monitor_wifi.cmd.
+- Si Windows pide permiso, permitir Python en la red local de confianza.
+  Si no llegan datos, revisar red WiFi, firewall UDP 4210 y que el firmware sea V5.
+- El monitor guarda CSV en registros/ por defecto; --no-log desactiva.
+- python monitor_wifi.py --window 40 amplia ventana de visualizacion.
+- No hay comandos por WiFi, ni se modifica el control desde Python.
+- Telemetria nominal 25 Hz; UDP puede perder paquetes. El control funciona
+  independientemente de la red. Las graficas son ordenes PWM, no mediciones
+  electricas de los pulsos, RPM ni empuje. El eje de tiempo del monitor es
+  recepcion PC; el CSV conserva t_us del ESP32 (32 bits, desborda ~71.6 min).
+- req1..4 son correcciones pedidas antes de limites; delta1..4 son las
+  correcciones ordenadas respecto a baseAplicada; saturado incluye limitacion
+  diferencial, slew y desplazamiento del colectivo. ctrlOK=0 invalida estimacion.
+
+3. CAMBIOS RESPECTO V4
+- GANANCIA_BANCO 300 -> 1500 us/Nm (provisional, ya usada en versiones previas).
+- SLEW_RP_US_S 600 -> 1200 us/s (provisional).
+- LIMITE_DELTA_US conserva 30 us; ESC_TOPE_BANCO conserva 1300 us.
+- PWM 400 Hz, tarea ESC nominal 200 Hz, control IMU nominal 100 Hz.
+- Backstepping matricial, EKF, J, K1, K2 sin cambios.
+- Ejemplo analitico ideal: roll 10 grados, p=0, referencia 0, base 1250 us:
+  tauR=-0.01396 Nm, delta solicitado 20.94 us por motor; antes 4.19 us.
+  La mejora corresponde a las ordenes, no a estabilizacion comprobada.
+- Ganancia fisica opcional: 1/(4*BRAZO_X_M*PENDIENTE_EMPUJE_N_US).
+  Sigue inactiva porque faltan mediciones. No activar yaw sin identificar
+  signo de reaccion y coeficientes de empuje y reaccion.
+
+4. DATOS REALES PENDIENTES
+- Masa total con bateria, distribucion de masas/CG y momentos de inercia.
+- Modelo ESC, rango de pulsos y frecuencia admitidos, tension de bateria.
+- Modelo/dimensiones de helices, sentido de giro M1..M4, orientacion IMU.
+- Curva empuje-PWM y momento de reaccion, respuesta temporal de motor/ESC.
+- Calibracion de acelerometro, validacion de ruido, signos y failsafe receptor.
+
+5. VALIDACION HECHA
+- Sintaxis C++ con interfaces simuladas en host, sin SDK ESP32.
+- Comprobacion numerica host de roll 10 grados, mezcla, limites y armado.
+- Sintaxis Python y coincidencia de los 50 campos; parser rechaza datos invalidos.
+- No se dispone de toolchain PlatformIO objetivo en este entorno. No se ha
+  verificado compilacion real, recepcion WiFi de un ESP32 ni respuesta fisica.
